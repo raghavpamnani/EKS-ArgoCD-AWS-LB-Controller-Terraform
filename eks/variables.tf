@@ -163,3 +163,37 @@ variable "addons" {
     version = string
   }))
 }
+
+# ArgoCD Application
+variable "argocd_project_name" {
+  description = "Name of the ArgoCD AppProject to create"
+  type        = string
+  default     = "default"
+}
+
+variable "argocd_app_name" {
+  description = "Name of the ArgoCD Application"
+  type        = string
+}
+
+variable "argocd_repo_url" {
+  description = "Git repository URL that ArgoCD will track"
+  type        = string
+}
+
+variable "argocd_repo_path" {
+  description = "Path within the git repository containing the Kubernetes manifests or Helm chart"
+  type        = string
+}
+
+variable "argocd_target_revision" {
+  description = "Git branch, tag, or commit SHA to track (e.g. HEAD, main, v1.0.0)"
+  type        = string
+  default     = "HEAD"
+}
+
+variable "argocd_app_namespace" {
+  description = "Kubernetes namespace where the application will be deployed"
+  type        = string
+  default     = "default"
+}

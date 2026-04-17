@@ -59,3 +59,11 @@ ec2-iam-instance-profile = "ec2-ssm-instance-profile"
 
 # EC2
 ec2-name = "eks-deploy-server"
+
+# ArgoCD Application
+argocd_project_name    = "default"
+argocd_app_name        = "my-app"
+argocd_repo_url        = "https://github.com/your-org/your-app-repo"
+argocd_repo_path       = "k8s/overlays/dev"
+argocd_target_revision = "HEAD"
+argocd_app_namespace   = "my-app"
