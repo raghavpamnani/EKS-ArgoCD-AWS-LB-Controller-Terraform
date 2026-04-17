@@ -1,6 +1,6 @@
 resource "aws_iam_role" "lb-controller-role" {
-  name        = "example"
-  description = "EKS service account role"
+  name        = "aws-lb-controller-role"
+  description = "EKS service account role for AWS Load Balancer Controller"
 
   assume_role_policy = jsonencode({
     Version = "2012-10-17"
@@ -13,7 +13,7 @@ resource "aws_iam_role" "lb-controller-role" {
         }
         Condition = {
           StringEquals = {
-            "${module.eks.oidc-url}:sub" = "system:serviceaccount:default:example"
+            "${module.eks.oidc-url}:sub" = "system:serviceaccount:default:aws-load-balancer-controller"
           }
         }
       }
