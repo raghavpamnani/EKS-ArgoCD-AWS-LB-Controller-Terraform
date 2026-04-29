@@ -17,7 +17,7 @@ pipeline {
         )
         choice(
             name: 'WORKSPACE',
-            choices: ['all', 'vpc-ec2', 'eks'],
+            choices: ['all', 'vpc-ec2', 'eks', 'data-pipeline'],
             description: 'Infrastructure workspace to target'
         )
         booleanParam(
@@ -316,7 +316,84 @@ pipeline {
         }
 
         // ─────────────────────────────────────────────
-        // Stage 7 – Kubernetes: Teardown (destroy path)
+        // Stage 7 – Terraform: Data Pipeline
+        // ─────────────────────────────────────────────
+        stage('Data Pipeline – Init') {
+            when { expression { params.WORKSPACE in ['data-pipeline', 'all'] } }
+            steps {
+                withCredentials([[
+                    $class: 'AmazonWebServicesCredentialsBinding',
+                    credentialsId: env.AWS_CREDENTIALS
+                ]]) {
+                    dir('data-pipeline/terraform') {
+                        sh 'terraform init -reconfigure -input=false'
+                    }
+                }
+            }
+        }
+
+        stage('Data Pipeline – Plan') {
+            when { expression { params.WORKSPACE in ['data-pipeline', 'all'] } }
+            steps {
+                withCredentials([[
+                    $class: 'AmazonWebServicesCredentialsBinding',
+                    credentialsId: env.AWS_CREDENTIALS
+                ]]) {
+                    dir('data-pipeline/terraform') {
+                        sh '''
+                            terraform plan \
+                                -var-file=variables.tfvars \
+                                -out=data-pipeline.tfplan \
+                                -input=false
+                            terraform show -no-color data-pipeline.tfplan > data-pipeline-plan.txt
+                        '''
+                        archiveArtifacts artifacts: 'data-pipeline-plan.txt', allowEmptyArchive: true
+                    }
+                }
+            }
+        }
+
+        stage('Data Pipeline – Apply') {
+            when {
+                allOf {
+                    expression { params.WORKSPACE in ['data-pipeline', 'all'] }
+                    expression { params.ACTION == 'apply' }
+                }
+            }
+            steps {
+                withCredentials([[
+                    $class: 'AmazonWebServicesCredentialsBinding',
+                    credentialsId: env.AWS_CREDENTIALS
+                ]]) {
+                    dir('data-pipeline/terraform') {
+                        sh 'terraform apply -auto-approve -input=false data-pipeline.tfplan'
+                    }
+                }
+            }
+        }
+
+        stage('Data Pipeline – Destroy') {
+            when {
+                allOf {
+                    expression { params.WORKSPACE in ['data-pipeline', 'all'] }
+                    expression { params.ACTION == 'destroy' }
+                }
+            }
+            steps {
+                input message: 'Confirm: destroy data pipeline resources (S3, Lambda, Glue)?', ok: 'Destroy'
+                withCredentials([[
+                    $class: 'AmazonWebServicesCredentialsBinding',
+                    credentialsId: env.AWS_CREDENTIALS
+                ]]) {
+                    dir('data-pipeline/terraform') {
+                        sh 'terraform destroy -var-file=variables.tfvars -auto-approve -input=false'
+                    }
+                }
+            }
+        }
+
+        // ─────────────────────────────────────────────
+        // Stage 8 – Kubernetes: Teardown (destroy path)
         // ─────────────────────────────────────────────
         stage('K8s – Teardown') {
             when {
