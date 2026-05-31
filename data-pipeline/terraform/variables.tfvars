@@ -1,0 +1,16 @@
+aws-region            = "us-east-2"
+env                   = "dev"
+data-bucket-name      = "data-lake"
+lambda-function-name  = "data-fetcher"
+lambda-role-name      = "lambda-exec-role"
+glue-job-name         = "etl-job"
+glue-role-name        = "glue-exec-role"
+eventbridge-rule-name = "hourly-data-fetch"
+api-url               = "https://jsonplaceholder.typicode.com/posts"
+raw-prefix            = "raw"
+processed-prefix      = "processed"
+lambda-timeout        = 300
+lambda-memory         = 256
+log-retention-days    = 14
+glue-worker-type      = "G.1X"
+glue-num-workers      = 2
